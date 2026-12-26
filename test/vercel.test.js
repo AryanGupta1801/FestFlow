@@ -7,7 +7,11 @@ import { api } from '../server/api.js'
 function storage() {
   const items = new Map()
   const read = async (name, options) => {
-    assert.deepEqual(options, { access: 'private', useCache: false })
+    assert.deepEqual(options, {
+      access: 'private',
+      useCache: false,
+      headers: { 'accept-encoding': 'identity' },
+    })
     const entry = items.get(name)
     if (!entry) return null
     return { stream: new Response(entry.body).body, blob: { etag: entry.etag } }
