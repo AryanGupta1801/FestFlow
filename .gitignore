@@ -9,3 +9,4 @@ dist/
 *.sqlite-*
 .DS_Store
 coverage/
+.vercel/

@@ -1,0 +1,10 @@
+.git/
+data/
+dist/
+node_modules/
+docs/
+test/
+netlify/
+.env*
+*.sqlite*
+*.log

@@ -16,8 +16,9 @@ import {
   Trophy,
   Compass,
   ShieldCheck,
+  GraduationCap,
 } from 'lucide-react'
-import { Context, useApp, Logo, Spinner, initial, enrich } from './ui'
+import { Context, useApp, Logo, Spinner, initial, enrich, Dialog } from './ui'
 import { Discover, EventDetail } from './discover'
 import { Auth, MyEvents, Teams, Leaderboard, InboxPage, Dashboard } from './student'
 import { Admin, Editor, ResultEditor } from './admin'
@@ -144,7 +145,7 @@ function App() {
       </div>
     )
   const { admin, me } = data
-  const page = route.split('/')[0]
+  const page = route === 'demo' ? 'discover' : route.split('/')[0]
   const content =
     page === 'admin' && admin ? (
       <Admin />
@@ -164,7 +165,9 @@ function App() {
       <Gate />
     )
   const dialog =
-    modal?.type === 'auth' ? (
+    route === 'demo' ? (
+      <DemoPicker />
+    ) : modal?.type === 'auth' ? (
       <Auth {...modal} />
     ) : modal?.type === 'detail' && data.events.some((e) => e.id === modal.id) ? (
       <EventDetail {...modal} />
@@ -210,6 +213,43 @@ function App() {
         </button>
       )}
     </Context.Provider>
+  )
+}
+function DemoPicker() {
+  const { me, admin, demo, act, go, busy } = useApp()
+  const dismiss = () => go('discover')
+  async function start(asAdmin) {
+    if ((demo && admin === asAdmin) || (await act('demo', { admin: asAdmin }))) {
+      go(asAdmin ? 'admin' : 'dashboard')
+    }
+  }
+  return (
+    <Dialog label="Try FestFlow" onDismiss={dismiss}>
+      <div className="form">
+        <h2>Try FestFlow</h2>
+        {me && !demo ? (
+          <>
+            <p>You're signed in to your account. Sign out before starting a private demo.</p>
+            <button className="btn black" disabled={busy} onClick={() => act('logout')}>
+              Sign out
+            </button>
+          </>
+        ) : (
+          <>
+            <p>
+              Choose a role to explore a private copy of the festival. Switch roles from the account menu to
+              see the same changes from both sides.
+            </p>
+            <button className="btn black" disabled={busy} onClick={() => start(false)}>
+              <GraduationCap /> Student demo <ArrowUpRight />
+            </button>
+            <button className="btn lime" disabled={busy} onClick={() => start(true)}>
+              <ShieldCheck /> Admin demo <ArrowUpRight />
+            </button>
+          </>
+        )}
+      </div>
+    </Dialog>
   )
 }
 function Gate() {

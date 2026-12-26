@@ -1,97 +1,34 @@
 # FestFlow
 
-FestFlow brings Bengaluru college events into one place. Students can discover festivals, form teams and follow results. Organisers can review entries, run tournaments and publish standings.
+FestFlow is a full-stack event platform for college festivals in Bengaluru. Students find events, form teams and track their entries. Organisers review registrations, run tournaments and publish results from the same application.
 
-![FestFlow event discovery page with a featured concert and category filters](docs/screenshots/Discover.png)
+**React · JavaScript · Node.js · Vite · Vercel Functions · Vercel Blob · SQLite**
 
 [Student dashboard](docs/screenshots/Student.png) · [Organiser dashboard](docs/screenshots/Admin.png) · [Mobile view](docs/screenshots/Mobile.png)
 
-## Quick start
+![FestFlow on desktop, with Sonic Bloom featured above the searchable event catalogue](docs/screenshots/Discover.png)
 
-Use Node.js 22.14+ or 24. From the project root, run the following commands.
+## Follow a registration through both dashboards
 
-```sh
-npm ci
-npm run dev
-```
+Each visitor gets a private demo with 16 events and 50 fictional student profiles across 20 colleges. Switching roles preserves the changes made in that demo.
 
-Open [localhost:3000](http://localhost:3000). Both demos are available without configuration. To use your own organiser account, copy `.env.example` to `.env`, set `ADMIN_EMAIL` and `ADMIN_PASSWORD`, then restart the server.
+1. Start the **Student demo** as Arjun Sharma. Open **Discover** and register for **Sonic Bloom**.
+2. Switch to the **Admin demo** from the account menu. Open **Review registrations**, search for Arjun Sharma and approve his entry.
+3. Switch back to the student view. The event now appears in **My schedule**, and the inbox shows the approval.
 
-The frontend uses React and Vite. The Node API uses SQLite on a persistent local disk or Netlify Blobs when deployed with Netlify Functions.
+## Engineering decisions
 
-## Try both roles
-
-Choose **Sign in → Student → Try student demo**. Register for Sonic Bloom, then use the avatar menu to switch to the admin demo. Open **Registrations**, find the request and approve it. Switch back to the student demo and check **My events**.
-
-Each demo runs in its own workspace. Both roles share changes within that demo. Switching roles retains the work. Signing out ends the demo. A demo administrator can only manage that demo. Real registrations require the real administrator account.
-
-## Deploy to Netlify
-
-1. Use this repository or fork it to your own GitHub account. Keep `.env`, `node_modules` and `data` out of Git.
-2. In Netlify choose **Add new project → Import an existing project**, select your repository, and point the base directory at the project root. Netlify reads the build command, output directory, functions directory and Node version from `netlify.toml`.
-3. Before the first visit, add the server variables below in Netlify's environment variables settings. Give them Functions scope. Use a unique, private admin password.
-4. Deploy and open the site. Choose **Sign in → Admin**, enter the two values you configured and sign in. To change credentials, update the variables and deploy again.
-5. For a live launch, create an event, check **Feature on Discover**, and register from a separate browser profile. Approve the request in the organiser dashboard.
-
-The Netlify function at `/api/app` uses Netlify Blobs for persistent state. No external database credentials are needed. Use a full project deploy. A static folder upload of `dist` alone omits the API and leaves sign-in and data loading unavailable.
-
-If you prefer a terminal, from the project root with Node 22.14+ and a Netlify account, you can run the following.
-
-```sh
-npm ci
-npx netlify-cli login
-npx netlify-cli init
-```
-
-Set your server variables in the Netlify project, then deploy with `npx netlify-cli deploy --build --prod`.
-
-### Server settings
-
-| Variable | Value |
+| Problem | Implementation |
 | --- | --- |
-| `ADMIN_EMAIL` | Email for the single real organiser account |
-| `ADMIN_PASSWORD` | Private password of at least 12 characters. Use a password manager. |
-| `FESTFLOW_SEED` | Choose `portfolio`, `events` or `empty` before the first request. |
-| `DATA_DIR` | On a Node host, a writable persistent folder for SQLite. Defaults to `./data`. |
-| `PORT` | HTTP port for the Node server. Defaults to 3000. |
+| Two approvals compete for the last spot | The [API](server/api.js) retries a conflicting write against the latest state and checks capacity again. Bulk approvals move overflow to the waitlist. |
+| A corrected score changes a tournament winner | The [bracket engine](server/brackets.js) recalculates the affected path to the final and preserves scores in independent branches. It also schedules round-robin matches for odd and even team counts. |
+| Visitors need to try admin actions safely | The [server](server/actions.js) checks permissions for each action. Each demo has its own storage key, separate from shared registrations and other demos. |
+| An admin publishes a team result | The server records the result for every approved member. The leaderboard calculates student and college standings from those results. |
 
-Use server-side variables only. Never prefix credentials with `VITE_`. Real admin login stays disabled without both valid settings. Both demos work without credentials.
+## Code and verification
 
-### Starting data
+The [React client](src/) uses a shared API for the student and organiser views. The same registration rules run with [SQLite locally](server/index.js) and [private Blob storage on Vercel](server/vercel-store.js). A versioned document per workspace keeps related changes together. For large festivals with frequent concurrent writes, the next step would be to split data by event and use database transactions for seat allocation.
 
-- **portfolio** is the default. It includes 16 sample events, 50 fictional student profiles, and sample teams, registrations and standings across 20 colleges. The records support the same actions as newly created records. The untouched sample calendar refreshes after two days until the first real login or sign-up. After that, organisers manage dates and events.
-- **events** starts with the event catalogue and no participants.
-- **empty** starts with a clean workspace for your own programme. The two private demos still have sample content.
+The [automated tests](test/) cover role permissions, capacity limits, team membership, score corrections, demo isolation and conflicting writes.
 
-Use a fresh Netlify project or a new Node data folder for a separate live launch. Changing the seed on an existing store preserves the saved data.
-
-## Test and run the production build
-
-Run the test suite, build the frontend and start the Node server.
-
-```sh
-npm ci
-npm test
-npm run build
-npm start
-```
-
-Use `npm run dev` for local development with hot reload. For a Node hosting provider, use `npm ci && npm run build` as the build command and `npm start` as the start command. Set a persistent volume for `DATA_DIR`, use one instance, and enable HTTPS. The Netlify version uses its own store. Local changes do not transfer automatically.
-
-## Features
-
-- On **Discover**, use the arrows, swipe or select a progress segment. Search by event, college, venue or category. Filters include date, event status, host, team format and sorting. Bookmark events to find them in **My events → Saved**.
-- Students can register individually, create a team, or join an open roster. The organiser approves, waitlists, rejects, revokes or resets requests. Capacity counts approved students. Bulk approval moves overflow to the waitlist. Staff choose whom to promote after a withdrawal.
-- **Brackets** supports single elimination and round robin. Teams must meet the minimum approved roster size. Publish to freeze rosters, enter deciding scores, and open the event to see the public draw. Changing a winner clears affected later scores. Removing a draw clears its match history.
-- **Leaderboard → Event results** publishes final ranks, scores and remarks. The organiser awards results separately from bracket scores. A team result applies to all approved teammates. Podium finishes earn 5, 3 and 1 points per student for both individual and college standings.
-- Notifications appear in the app. Organisers can target an event, one person or all students. Changes refresh on focus and at 25-second intervals while visible. Email and SMS delivery are outside this build.
-- **Students**, **Registrations** and **Analytics** offer CSV downloads. Contact details, IDs and private remarks are restricted. Names and colleges appear in team rosters and rankings.
-- **Manage events** controls dates, status, entry rules, capacity, prizes, artwork and up to six featured events. Dates and times use India Standard Time. Upcoming events move to completed after their event day.
-
-## Operations and scope
-
-The server hashes student passwords with scrypt and stores session tokens as hashes. Session cookies are HTTP-only and last seven days. Netlify runs scheduled cleanup for abandoned demos. SQLite prunes them when creating a new workspace. State changes use version checks to avoid overwriting concurrent edits.
-
-This version suits portfolios and small campus programmes. Each workspace is stored as one versioned document. For large public registration drives, plan database scaling, account recovery, student identity verification, distributed rate limits, backups and a privacy notice. Student identity is self-reported. The app does not verify college affiliation. Use a clean store before collecting live information.
-
-The included Node tests cover registration limits, role checks, teams, bracket progression, results, storage and demo separation. The Netlify test uses the official local Blobs emulator. Visual assets and fonts are served locally. Bundled font, icon and React notices are in `public/licenses`.
+[Local setup, tests and deployment](docs/SETUP.md)
