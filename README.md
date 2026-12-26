@@ -1,6 +1,8 @@
 # FestFlow
 
-FestFlow is a full-stack event platform for college festivals in Bengaluru. Students find events, form teams and track their entries. Organisers review registrations, run tournaments and publish results from the same application.
+**[Live site](https://festflow-aryan.vercel.app/) · [Try the student and admin demos](https://festflow-aryan.vercel.app/#demo)**
+
+FestFlow manages college festivals in Bengaluru, from the first sign-up to the tournament final. Students find events, form teams and track their entries. Organisers review registrations, run tournaments and publish results from the same application.
 
 **React · JavaScript · Node.js · Vite · Vercel Functions · Vercel Blob · SQLite**
 
@@ -12,7 +14,7 @@ FestFlow is a full-stack event platform for college festivals in Bengaluru. Stud
 
 Each visitor gets a private demo with 16 events and 50 fictional student profiles across 20 colleges. Switching roles preserves the changes made in that demo.
 
-1. Start the **Student demo** as Arjun Sharma. Open **Discover** and register for **Sonic Bloom**.
+1. Open the [demo](https://festflow-aryan.vercel.app/#demo) and select **Student demo** to sign in as Arjun Sharma. Open **Discover** and register for **Sonic Bloom**.
 2. Switch to the **Admin demo** from the account menu. Open **Review registrations**, search for Arjun Sharma and approve his entry.
 3. Switch back to the student view. The event now appears in **My schedule**, and the inbox shows the approval.
 
@@ -25,10 +27,10 @@ Each visitor gets a private demo with 16 events and 50 fictional student profile
 | Visitors need to try admin actions safely | The [server](server/actions.js) checks permissions for each action. Each demo has its own storage key, separate from shared registrations and other demos. |
 | An admin publishes a team result | The server records the result for every approved member. The leaderboard calculates student and college standings from those results. |
 
-## Code and verification
+## Architecture and testing
 
 The [React client](src/) uses a shared API for the student and organiser views. The same registration rules run with [SQLite locally](server/index.js) and [private Blob storage on Vercel](server/vercel-store.js). A versioned document per workspace keeps related changes together. For large festivals with frequent concurrent writes, the next step would be to split data by event and use database transactions for seat allocation.
 
-The [automated tests](test/) cover role permissions, capacity limits, team membership, score corrections, demo isolation and conflicting writes.
+Nine [automated tests](test/) cover role permissions, capacity limits, team membership, score corrections, demo isolation and conflicting writes.
 
 [Local setup, tests and deployment](docs/SETUP.md)
