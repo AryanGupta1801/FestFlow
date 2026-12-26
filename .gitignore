@@ -1,0 +1,11 @@
+node_modules/
+data/
+dist/
+.netlify/
+.env*
+!.env.example
+*.log
+*.sqlite
+*.sqlite-*
+.DS_Store
+coverage/

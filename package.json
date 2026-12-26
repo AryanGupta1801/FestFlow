@@ -1,0 +1,30 @@
+{
+  "name": "festflow",
+  "version": "1.0.0",
+  "description": "College event registration, teams and tournament management",
+  "scripts": {
+    "test": "node --test",
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "node --env-file-if-exists=.env server/index.js --dev"
+  },
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.0",
+    "@fontsource/anton": "^6.0.0",
+    "@netlify/blobs": "^11.1.15",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.4.0",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.6"
+  },
+  "private": true
+}
